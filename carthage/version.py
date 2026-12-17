@@ -1,3 +1,3 @@
 """Carthage's version. Releases are tagged v<VERSION> on github.com/lopiksaa/carthage."""
 
-VERSION = "0.4.1"
+VERSION = "2.1.0"

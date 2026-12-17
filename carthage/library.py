@@ -31,6 +31,7 @@ SOURCES = {
     "steam": ("STEAM", "steam"),
     "heroic": ("HEROIC", "com.heroicgameslauncher.hgl"),
     "battlenet": ("BATTLE.NET", "applications-games"),
+    "ubisoft": ("UBISOFT CONNECT", "applications-games"),
     "ea": ("EA APP", "applications-games"),
     "epic": ("EPIC GAMES", "applications-games"),
     "riot": ("RIOT", "applications-games"),
@@ -165,11 +166,11 @@ def real_games():
             install_dir=g.get("install_dir", ""),
         ))
     if os.name == "nt":
-        from .sources import battlenet, ea, epic, riot, standalone
+        from .sources import battlenet, ea, epic, ubisoft, riot, standalone
 
         # (Games with their own launcher count as installed apps, as on Linux.)
         for label, source, module in (("Battle.net", "battlenet", battlenet), ("Epic Games", "epic", epic),
-                                      ("EA app", "ea", ea), ("Riot Client", "riot", riot), ("own launchers", "desktop", standalone)):
+                                      ("Ubisoft Connect", "ubisoft", ubisoft), ("EA app", "ea", ea), ("Riot Client", "riot", riot), ("own launchers", "desktop", standalone)):
             for g in _read(label, module.load):
                 games.append(Game(
                     game_id=g["id"], title=g["name"], source=source, ext_id=g["short_id"],

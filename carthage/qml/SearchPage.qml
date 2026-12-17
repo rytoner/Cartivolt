@@ -58,6 +58,7 @@ Flickable {
         started = true
         state_ = "loading"
         results = []
+        hasNext = false
         lastBatch = 0
         appending = false
         warning = ""
@@ -73,9 +74,10 @@ Flickable {
     }
     // Load more: the next page of the same search, added below.
     property int pageNo: 1
+    property bool hasNext: false
     property int lastBatch: 0
     property bool appending: false
-    readonly property bool canLoadMore: state_ === "ready" && lastBatch >= (store === "epic" ? 1 : 10)
+    readonly property bool canLoadMore: state_ === "ready" && (hasNext || (store === "all" && lastBatch >= 10))
     function loadMore() {
         pageNo++
         requestId++
@@ -105,6 +107,7 @@ Flickable {
         state_ = "loading"
         warning = ""
         results = []
+        hasNext = false
         lastBatch = 0
         if (term.length >= 2 && !hasFilters && store === "all") Backend.store.search(term)
         else Backend.store.browse("search" + requestId, {
@@ -123,11 +126,19 @@ Flickable {
 
     Connections {
         target: Backend.store
+        function onBrowseMore(key, more) { if (key === "search" + page.requestId) page.hasNext = more }
         function onBrowseReady(key, list) {
             if (key === "search" + page.requestId) page.take(list)
         }
         function onBrowseFailed(key) {
-            if (key === "search" + page.requestId) page.state_ = "error"
+            if (key === "search" + page.requestId) {
+                if (page.appending) {
+                    page.pageNo--
+                    page.appending = false
+                    page.state_ = "ready"
+                    page.warning = "Could not load this page. Try again."
+                } else page.state_ = "error"
+            }
         }
         function onBrowseWarning(key, message) {
             if (key === "search" + page.requestId) page.warning = message
@@ -297,6 +308,18 @@ Flickable {
         y: Ui.spacingLarge
         spacing: Ui.gapM
 
+        Row {
+            visible: page.store !== "all"
+            spacing: Ui.gapM
+            CButton {
+                text: "‹  Store"
+                onClicked: page.appRoot.navigate("store:discover")
+            }
+            CButton {
+                text: page.store === "epic" ? "Epic Games Store ↗" : "Steam Store ↗"
+                onClicked: Qt.openUrlExternally(page.store === "epic" ? "https://store.epicgames.com/browse" : "https://store.steampowered.com/search/")
+            }
+        }
         // The chips.
         Row {
             visible: page.store !== "epic"
@@ -496,7 +519,7 @@ Flickable {
                         item: parent.modelData
                         cardW: Backend.settings.cardWidth
                         appRoot: page.appRoot
-                        onChosen: (it, cart) => page.chosen(it, cart, page.results)
+                        onChosen: (it, cart) => it.external ? Qt.openUrlExternally(it.external) : page.chosen(it, cart, page.results.filter(x => !x.external))
                     }
                 }
             }

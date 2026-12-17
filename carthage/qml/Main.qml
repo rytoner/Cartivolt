@@ -11,7 +11,7 @@ QQC2.ApplicationWindow {
     color: Backend.theme.p.tray
     font.family: Ui.fontText  // standard controls (fields, menus) inherit the chosen font
 
-    title: "Cartivolt"
+    title: "Cartivolt 2.1"
     // Never larger than the free desktop area (a 1366×768 laptop, or 1080p at 125% scaling).
     width: Math.max(minimumWidth, Math.min(1180, Screen.desktopAvailableWidth - 40))
     height: Math.max(minimumHeight, Math.min(820, Screen.desktopAvailableHeight - 40))

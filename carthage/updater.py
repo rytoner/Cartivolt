@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """Updates: compares this version with the latest GitHub release
 (github.com/lopiksaa/carthage) and installs newer ones by itself.
 
@@ -30,10 +31,10 @@ from PySide6.QtCore import Property, QCoreApplication, QObject, QTimer, Signal, 
 
 from .version import VERSION
 
-REPO = "lopiksaa/carthage"
+REPO = "rytoner/Cartivolt"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carthage" / "update"
+CACHE = _profiles.CACHE / "update"
 UA = f"Carthage/{VERSION}"
 ERRORS = (urllib.error.URLError, TimeoutError, OSError, ValueError)
 
@@ -68,6 +69,13 @@ def _asset(release, kind):
     return None
 
 
+def portable_asset(data):
+    for asset in data.get("assets") or []:
+        if (asset.get("name") in ("Cartivolt2.exe", "Cartivolt-2.0.exe")
+                and re.fullmatch("sha256:[a-f0-9]{64}", asset.get("digest") or "")
+                and asset.get("browser_download_url","").startswith(f"https://github.com/{REPO}/releases/download/")):
+            return asset
+
 class Updater(QObject):
     changed = Signal()
     _result = Signal(object)
@@ -76,7 +84,8 @@ class Updater(QObject):
     def __init__(self, enabled=lambda: True, parent=None):
         super().__init__(parent)
         self._enabled = enabled
-        self._kind = _install_kind()
+        self._kind = ""
+        self.auto_fetch = lambda: False
         self._latest = ""
         self._url = PAGE
         self._checking = False
@@ -88,7 +97,7 @@ class Updater(QObject):
         self._state_from_worker.connect(self._set_state)
         if not self._enabled():
             return
-        threading.Thread(target=self._clean, daemon=True).start()
+        # Keep verified portable updates available until manually moved.
         QCoreApplication.instance().aboutToQuit.connect(self._install_on_quit)
         QTimer.singleShot(8000, self.check)
         t = QTimer(self)
@@ -133,8 +142,8 @@ class Updater(QObject):
         if data:
             self._latest = (data.get("tag_name") or "").lstrip("v")
             self._url = data.get("html_url") or PAGE
-            if self.available and self._kind:
-                asset = _asset(data, self._kind)
+            if self.available and self.auto_fetch():
+                asset = portable_asset(data)
                 if asset:
                     self._download(asset)
         self.changed.emit()
@@ -257,7 +266,10 @@ class Updater(QObject):
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
 
-        QDesktopServices.openUrl(QUrl(self._url))
+        if self._state == "ready" and self._file:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(CACHE)))
+        else:
+            QDesktopServices.openUrl(QUrl(self._url))
 
 
 def _copy(src, dst):

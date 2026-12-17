@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """The single object QML talks to: models, settings, watchers and actions."""
 
 import threading
@@ -75,6 +76,8 @@ class Backend(QObject):
             self._tray.sortMode = st.get("sortMode")
             self._tray.filterMode = st.get("filterMode")
             self._tray.changed.connect(self._save_tray)
+        self._search_library.installedFirst = st.get("installedFirst")
+        st.changed.connect(lambda: setattr(self._search_library, "installedFirst", st.get("installedFirst")))
         self._tray.installedFirst = st.get("installedFirst")
         st.changed.connect(lambda: setattr(self._tray, "installedFirst", st.get("installedFirst")))
 
@@ -88,13 +91,16 @@ class Backend(QObject):
         apply_look()
         st.changed.connect(apply_look)
         self._sessions = SessionModel(self._library, real=not fake, parent=self)
+        from .fusion import Fusion
+        self._fusion = Fusion(self, fake)
         self._sessions.frozen = self._test_run  # tests never quit or kill real games
         self._sessions.set_related(self._settings.get("related"))
         self._sessions.played.connect(self._library.add_play)
         self._headerImageDone.connect(self._header_image_done)
         from .updater import Updater
 
-        self._updater = Updater(lambda: False, self)
+        self._updater = Updater(lambda: not fake and self._settings.checkUpdates, self)
+        self._updater.auto_fetch = lambda: self._settings.autoFetch
         from .discord import Presence
 
         # Never from the demo library or a scripted test: those would show on the real Discord.
@@ -234,6 +240,10 @@ class Backend(QObject):
             self._watch.refresh_owned(force=True)
         self._art_regenerated()
         return _human(freed)
+
+    @Property(QObject, constant=True)
+    def fusion(self):
+        return self._fusion
 
     @Slot()
     def rescan(self):
@@ -749,6 +759,7 @@ class Backend(QObject):
             if g.executable and not self._fake:
                 launcher.launch(g)  # started, but not tracked or docked
             return "noslot"
+        self._fusion.arm(g)
         self._sessions.launch(g)
         return "slot"
 
@@ -942,7 +953,7 @@ class Backend(QObject):
         from .chrome import CONFIG_HOME
 
         safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in game_id)
-        return CONFIG_HOME / "carthage" / "headers" / (safe + ".png")
+        return _profiles.CONFIG / "headers" / (safe + ".png")
 
     def header_custom(self, game_id):
         """(custom text, custom image path or None) — for the image provider."""

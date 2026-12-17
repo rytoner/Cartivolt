@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """Cartridge art: fetched once in the background, cached on disk, never blocking the UI.
 
 For each game, the first that works:
@@ -32,7 +33,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from . import keys
 from .version import VERSION
 
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carthage" / "art"
+CACHE = _profiles.CACHE / "art"
 INDEX = CACHE / "index.json"
 SIZE = 640
 MISS_TTL = 7 * 86400

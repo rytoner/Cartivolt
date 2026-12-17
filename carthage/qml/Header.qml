@@ -137,7 +137,17 @@ Item {
             font.family: Ui.fontLabels
             font.weight: Font.Black
             font.pixelSize: Ui.textLead
-            font.letterSpacing: 3.5
+            font.letterSpacing: 3.0
+        }
+        Rectangle {
+            visible: header.width > 830
+            anchors.verticalCenter: parent.verticalCenter
+            width: 42; height: 22; radius: 7
+            gradient: Gradient { orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "#315efb" }
+                GradientStop { position: 1; color: "#8439e5" }
+            }
+            Text { anchors.centerIn: parent; text: "2.1"; color: "white"; font.bold: true; font.family: Ui.fontLabels; font.pixelSize: 12 }
         }
     }
 

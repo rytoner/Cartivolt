@@ -1,3 +1,4 @@
+from .. import profiles as _profiles
 """Games added by hand ("Add Game…"), stored in Carthage's own config.
 
 ~/.config/carthage/games.json: [{"id", "name", "command", "added"}]
@@ -14,7 +15,7 @@ def path():
     # The user's config folder (XDG_CONFIG_HOME, else ~/.config).
     from ..chrome import CONFIG_HOME
 
-    return CONFIG_HOME / "carthage" / "games.json"
+    return _profiles.CONFIG / "games.json"
 
 
 def _read():

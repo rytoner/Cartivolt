@@ -238,6 +238,8 @@ Item {
 
             Heading { text: "Store" }
             Entry { text: "Discover"; iconName: "internet-services"; target: "store:discover" }
+            Entry { text: "Steam Store"; iconName: "shopping-bag"; onClicked: bar.appRoot.browsePlatform("steam") }
+            Entry { text: "Epic Games Store"; iconName: "shopping-bag"; onClicked: bar.appRoot.browsePlatform("epic") }
             Entry { text: "Deals"; iconName: "shopping-bag"; target: "store:deals" }
             Entry { text: "Free Now"; iconName: "tag"; target: "store:free" }
             Entry { text: "Genres"; iconName: "view-list-icons"; target: "store:genres" }

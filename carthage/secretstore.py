@@ -33,7 +33,8 @@ if IS_WINDOWS:
     _advapi.CredFree.argtypes = [ctypes.c_void_p]
 
     def _target(service):
-        return f"Carthage/{service}"
+        from .profiles import ACTIVE
+        return f"Cartivolt2/{ACTIVE}/{service}"
 
     def lookup(service):
         p = ctypes.POINTER(_CRED)()
@@ -50,7 +51,7 @@ if IS_WINDOWS:
         buf = (ctypes.c_byte * len(blob)).from_buffer_copy(blob)
         c = _CRED(Type=CRED_TYPE_GENERIC, TargetName=_target(service), Comment=label,
                   CredentialBlobSize=len(blob), CredentialBlob=buf, Persist=CRED_PERSIST_LOCAL_MACHINE,
-                  UserName="Carthage")
+                  UserName="Cartivolt2")
         if not _advapi.CredWriteW(ctypes.byref(c), 0):
             raise OSError(ctypes.get_last_error(), "Couldn't save to Windows Credential Manager")
 

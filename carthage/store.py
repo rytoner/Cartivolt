@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """Steam store data and Epic search/free games, read-only, through public storefront endpoints:
 
     Steam: featuredcategories, featured shelves, storesearch, appdetails
@@ -28,7 +29,7 @@ from .version import VERSION
 
 API = "https://store.steampowered.com/api/"
 CDN = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{id}/{name}"
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carthage" / "store"
+CACHE = _profiles.CACHE / "store"
 FEATURED_TTL = 30 * 60
 SPOTLIGHT_SIZE = 10      # games in the banner
 CHART_SIZE = 30          # games in "Most Played Right Now"
@@ -698,13 +699,14 @@ class Store(QObject):
         return [info[i] for i in ids if i in info]
 
     # The search panel and the store pages (sidebar layout concept).
+    browseMore = Signal(str, bool)
     browseReady = Signal(str, "QVariantList")  # request key, items
     browseFailed = Signal(str)
     dealsReady = Signal("QVariantList")
     SORTS = {"top": "topsellers", "new": "Released_DESC", "rated": "Reviews_DESC", "price": "Price_ASC"}
 
     def _steam_query(self, term="", tags=(), sale=False, max_price="", sort="top", count=CATEGORY_SIZE,
-                     untags=(), page=1):
+                     untags=(), page=1, paging=None):
         """Steam's store search with filters: text, genres (all of them, and none of `untags`),
         on sale, a price cap ("free", or euros/dollars as a number), sorted; `page` for more.
         None if it failed."""
@@ -717,6 +719,7 @@ class Store(QObject):
         if untags:
             q["untags"] = ",".join(str(int(t)) for t in untags)
         if page > 1:
+            q["start"] = (int(page)-1)*count
             q["page"] = int(page)
         if sale:
             q["specials"] = 1
@@ -735,7 +738,26 @@ class Store(QObject):
         ids = [int(m.group(1)) for it in raw
                if (m := re.search(r"/apps/(\d+)/", it.get("logo", "")))]
         info = _batch(ids)
-        return [info[i] for i in ids if i in info]
+        if paging is None:
+            return [info[i] for i in ids if i in info]
+        paging["more"] = len(raw) >= count
+        games = []
+        for item in raw:
+            match = re.search(r"/(apps|subs|bundles)/(\d+)/", item.get("logo", ""))
+            if not match:
+                continue
+            kind, number = match.groups()
+            if kind == "apps":
+                if int(number) in info:
+                    games.append(info[int(number)])
+                continue
+            # Packages have no individual app ID. Respect the adult filter.
+            if not self._hide_adult():
+                route = "sub" if kind == "subs" else "bundle"
+                games.append(dict(name=item["name"], key=f"steam:{route}:{number}",
+                                  header=item["logo"], capsule=item["logo"], price="Steam",
+                                  external=f"https://store.steampowered.com/{route}/{number}/"))
+        return games
 
     @Slot(str, "QVariantMap")
     def browse(self, key, req):
@@ -749,10 +771,11 @@ class Store(QObject):
 
         def work():
             items = []
+            paging = {}
             steam_failed = False
             if only in ("all", "steam"):
                 got = self._steam_query(term, tags, bool(req.get("sale")), req.get("maxPrice") or "", req.get("sort") or "top",
-                                        untags=untags, page=page)
+                                        untags=untags, page=page, paging=paging)
                 if got is None:
                     steam_failed = True
                     if only == "steam":
@@ -763,7 +786,7 @@ class Store(QObject):
             if (only == "epic" or (term and only == "all" and page == 1)) and not tags and not untags:
                 if only == "epic":
                     try:
-                        epic = shops.epic_search(_fetch_json, term, country(), _money, 30, (page-1)*30)
+                        epic = shops.epic_search(_fetch_json, term, country(), _money, 30, (page-1)*30, paging=paging)
                         epic_failed = False
                     except FETCH_ERRORS:
                         epic, epic_failed = [], True
@@ -791,6 +814,7 @@ class Store(QObject):
             elif steam_failed:
                 self.browseFailed.emit(key)
                 return
+            self.browseMore.emit(key, paging.get("more", False))
             self.browseReady.emit(key, self._shown(items))
 
         threading.Thread(target=work, daemon=True).start()

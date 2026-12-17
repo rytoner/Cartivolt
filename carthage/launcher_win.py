@@ -262,7 +262,7 @@ def folder_key(path):
 
 
 # Sources whose games are tracked by their install folder (see launch()).
-FOLDER_SOURCES = ("battlenet", "epic", "riot", "ea", "desktop")
+FOLDER_SOURCES = ("battlenet", "epic", "riot", "ea", "ubisoft", "desktop")
 
 
 def launch(game):

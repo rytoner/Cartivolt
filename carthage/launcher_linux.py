@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """Starting, watching and stopping games (Linux / X11).
 
 Launch kinds, from the game's executable:
@@ -22,7 +23,7 @@ import threading
 import time
 from pathlib import Path
 
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carthage"
+CACHE = _profiles.CACHE
 SCOPES_FILE = CACHE / "scopes.json"
 
 _FIELD_CODES = re.compile(r"%[fFuUdDnNickvm]")

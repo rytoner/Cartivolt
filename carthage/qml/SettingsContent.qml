@@ -241,6 +241,133 @@ Column {
     }
 
     Section {
+        sectionId: "fusion"
+        sourceComponent: Column {
+            id: hub
+            objectName: "fusionPanel"
+            spacing: Ui.gapM
+            property var dataNow: Backend.fusion.stats()
+            property var accounts: Backend.fusion.accounts()
+            property string selected: ""
+            property string message: ""
+            Timer {
+                interval: 2500; running: hub.visible; repeat: true
+                onTriggered: hub.dataNow = Backend.fusion.stats()
+            }
+            Connections {
+                target: Backend.fusion
+                function onNotice(message) { hub.message = message }
+            }
+            Rectangle {
+                width: parent.width; height: 94; radius: 14
+                gradient: Gradient { orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#162c64" }
+                    GradientStop { position: 1; color: "#421f79" }
+                }
+                Row {
+                    anchors.fill: parent; anchors.margins: 14
+                    Repeater {
+                        model: [ [hub.dataNow.total, "Juegos"], [hub.dataNow.local,"Instalados"],
+                                 [hub.dataNow.ram + " MiB","RAM de la app"], [hub.dataNow.cpu + "%","CPU de la app"] ]
+                        delegate: Column {
+                            required property var modelData
+                            width: parent.width/4; spacing: 5
+                            Text { text: modelData[0]; font.pixelSize: hub.width < 470 ? 15 : 21; font.bold: true; color: "white"; font.family: Ui.fontText }
+                            Text { text: modelData[1]; font.pixelSize: 12; color: "#c5d8ff"; font.family: Ui.fontText; width: parent.width; wrapMode: Text.Wrap }
+                        }
+                    }
+                }
+            }
+            Note { text: "RAM del equipo en uso · " + hub.dataNow.system + "%" + (hub.dataNow.sessions ? "    " + hub.dataNow.sessions : "    Sin partidas activas"); textFormat: Text.PlainText }
+            Label_ { text: "Plataformas" }
+            Grid {
+                width: parent.width; columns: width < 440 ? 1 : 2; spacing: 8
+                Repeater {
+                    model: hub.dataNow.clients
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: (parent.width - (parent.columns-1)*8)/parent.columns; height: 58
+                        color: Qt.alpha(sc.pal.panelText,0.055); radius: 10
+                        Rectangle { x: 12; y: 16; width: 9; height: 9; radius: 5; color: modelData.online ? "#28d4a2" : sc.pal.panelTextDim }
+                        Label_ { x: 30; y: 8; text: modelData.name }
+                        Note { x: 30; y: 30; width: parent.width-34; text: (modelData.online ? "Abierto" : "Cerrado") + "  ·  " + modelData.local + " de " + modelData.total + " instalados" }
+                    }
+                }
+            }
+            CButton { text: "Actualizar biblioteca"; onClicked: { Backend.rescan(); hub.accounts = Backend.fusion.accounts(); sc.appRoot.notify("Buscando juegos…") } }
+            Label_ { text: "Modo de juego" }
+            CSwitch {
+                width: parent.width; text: "Minimizar Cartivolt al jugar"
+                hint: "Libera la caché gráfica al minimizar y vuelve al terminar."
+                checked: Backend.settings.focusGame
+                onToggled: Backend.settings.focusGame = checked
+            }
+            CSwitch {
+                width: parent.width; text: "Minimizar el cliente del juego"
+                hint: "Solo cuando se detecta la partida. No cierra procesos."
+                checked: Backend.settings.minClient
+                onToggled: Backend.settings.minClient = checked
+            }
+            Label_ { text: "Cuentas de Steam" }
+            Note { text: hub.accounts.length ? "Selecciona una cuenta guardada en Steam. Steam puede solicitar verificación." : "No se han encontrado cuentas locales de Steam." }
+            Flow {
+                width: parent.width; spacing: 6
+                Repeater {
+                    model: hub.accounts
+                    delegate: CButton {
+                        required property var modelData
+                        text: (modelData.active ? "● " : "") + modelData.name
+                        onClicked: { hub.selected = modelData.login; hub.message = "" }
+                    }
+                }
+            }
+            Note { visible: !!hub.selected; text: "Se cerrará Steam para abrir " + hub.selected + ". Guarda la partida y espera a que termine la sincronización." }
+            Row {
+                visible: !!hub.selected; spacing: 8
+                CButton { text: "Confirmar cambio"; kind: "primary"; onClicked: { Backend.fusion.switchAccount(hub.selected); hub.selected = "" } }
+                CButton { text: "Cancelar"; onClicked: hub.selected = "" }
+            }
+            Note { text: hub.message; visible: !!text }
+            Label_ { text: "Perfil local · " + Backend.fusion.profile }
+            Note { text: "Cada perfil tiene ajustes, favoritos y claves propios. Los juegos instalados y las cuentas de los clientes siguen siendo los de Windows." }
+            Flow {
+                width: parent.width; spacing: 5
+                Repeater {
+                    model: Backend.fusion.profilesList()
+                    delegate: CButton { required property string modelData; text: modelData; onClicked: profileName.text = modelData }
+                }
+            }
+            Flow {
+                width: parent.width; spacing: 8
+                QQC2.TextField {
+                    id: profileName; placeholderText: "Nombre del perfil"; maximumLength: 24
+                    width: Math.min(230, parent.width); color: sc.pal.panelText; placeholderTextColor: sc.pal.panelTextDim
+                    background: Rectangle { radius: 8; color: Qt.alpha(sc.pal.panelText,0.08) }
+                }
+                CButton { text: "Usar al reiniciar"; onClicked: profileMsg.text = Backend.fusion.setProfile(profileName.text) }
+            }
+            Note { id: profileMsg; visible: !!text }
+            Label_ { text: "Actualizaciones" }
+            CSwitch {
+                width: parent.width; text: "Consultar GitHub al iniciar"
+                hint: "Avisa si hay una versión posterior a 2.1.0. Tú decides si la descargas."
+                checked: Backend.settings.checkUpdates
+                onToggled: { Backend.settings.checkUpdates = checked; if (checked) Backend.updater.check() }
+            }
+            CSwitch {
+                width: parent.width; text: "Descargar nuevas versiones automáticamente"
+                hint: "Solo archivos de Cartivolt 2 con SHA-256 verificado. Se guardan aparte y nunca se ejecutan solos."
+                checked: Backend.settings.autoFetch
+                enabled: Backend.settings.checkUpdates
+                onToggled: Backend.settings.autoFetch = checked
+            }
+            Note { text: Backend.updater.checking ? "Consultando…" : Backend.updater.state === "downloading" ? "Descargando " + Math.round(100*Backend.updater.progress) + "%" : Backend.updater.state === "failed" ? "Descarga fallida" : Backend.updater.available ? "Disponible · " + Backend.updater.latest : "Versión local · 2.1.0" }
+            CButton { visible: Backend.updater.state === "ready"; text: "Abrir carpeta de descarga"; onClicked: Backend.updater.download() }
+            CButton { text: "Ver versiones en GitHub"; onClicked: Qt.openUrlExternally("https://github.com/rytoner/Cartivolt/releases") }
+        }
+    }
+
+    Section {
         sectionId: "look"
         sourceComponent: Column {
             id: look
@@ -784,9 +911,9 @@ Column {
                 spacing: Ui.gapS
                 CButton {
                     width: (parent.width - Ui.gapS) / 2
-                    text: "Original project"
+                    text: "Cartivolt en GitHub"
                     icon.name: "dialog-messages-symbolic"
-                    onClicked: Qt.openUrlExternally("https://github.com/lopiksaa/carthage")
+                    onClicked: Qt.openUrlExternally("https://github.com/rytoner/Cartivolt")
                 }
                 CButton {
                     width: (parent.width - Ui.gapS) / 2
@@ -796,7 +923,7 @@ Column {
                     onClicked: sc.appRoot.notify(Backend.copyDiagnostics()
                         ? "Diagnostics copied. Paste them into your bug report."
                         : "Couldn't make the diagnostics. Try again, or send the log from " + (Qt.platform.os === "windows"
-                          ? "%LOCALAPPDATA%\\Carthage" : "~/.cache/carthage") + ".")
+                          ? "%LOCALAPPDATA%\\Cartivolt2" : "~/.cache/carthage") + ".")
                 }
             }
             Note {
@@ -807,13 +934,13 @@ Column {
                          : Backend.updater.state === "ready" ? "  ·  " + Backend.updater.latest + " is ready"
                          : Backend.updater.available ? "  ·  Version " + Backend.updater.latest + " is out"
                          : Backend.updater.latest ? "  ·  Up to date" : "")
-                      + "<br><a href=\"whatsnew:\">What's new</a>  ·  <a href=\"https://github.com/lopiksaa/carthage/releases\">Original release notes</a>"
+                      + "<br><a href=\"whatsnew:\">What's new</a>  ·  <a href=\"https://github.com/rytoner/Cartivolt/releases\">Cartivolt releases</a>"
             }
             Note {
                 text: "Independent Windows edition based on Carthage by lopiksaa. Licensed under the "
                       + "<a href=\"https://www.gnu.org/licenses/gpl-3.0.html\">GNU GPL v3</a>: "
-                      + "<a href=\"https://github.com/lopiksaa/carthage\">original source</a>  ·  "
-                      + "<a href=\"https://github.com/lopiksaa/carthage/blob/main/THIRD_PARTY_NOTICES.md\">third-party notices</a>"
+                      + "<a href=\"https://github.com/lopiksaa/carthage\">Carthage source</a>  ·  "
+                      + "<a href=\"https://github.com/rytoner/Cartivolt/blob/main/THIRD_PARTY_NOTICES.md\">third-party notices</a>"
             }
         }
     }

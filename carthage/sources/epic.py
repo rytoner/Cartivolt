@@ -127,7 +127,7 @@ def load_v2(root):
             item = a.get("itemId")
             entry = catalog.get(item, {}).get("item") or {}
             cats = {x.get("path") for x in entry.get("categories") or []}
-            if "games" in cats and not cats.intersection({"addons", "digitalextras", "engines"}):
+            if "games" in cats and ("addons" not in cats or "addons/launchable" in cats) and not cats.intersection({"digitalextras", "engines"}):
                 add(a.get("namespaceId"), item, a.get("appName"), row.get("title") or entry.get("title"))
                 game = games.get((a.get("appName") or "").casefold())
                 if game:

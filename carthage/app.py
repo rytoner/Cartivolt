@@ -16,7 +16,7 @@ from . import chrome
 from .backend import Backend
 from .render import ImageProvider
 
-APP_ID = "io.github.Cartivolt.Eclipse"
+APP_ID = "io.github.Cartivolt.Fusion"
 QML_DIR = Path(__file__).resolve().parent / "qml"
 
 
@@ -102,7 +102,7 @@ def start(argv=None, games=None):
         # too).
         import ctypes
 
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Cartivolt.Eclipse")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Cartivolt.Fusion")
     # Lite uses a native static ground.
 
 
@@ -113,8 +113,8 @@ def start(argv=None, games=None):
     QSurfaceFormat.setDefaultFormat(fmt)
     QQuickStyle.setStyle(chrome.STYLE)
     app = QApplication(argv)
-    app.setApplicationName("Cartivolt")
-    app.setApplicationDisplayName("Cartivolt")
+    app.setApplicationName("Cartivolt2")
+    app.setApplicationDisplayName("Cartivolt 2.1")
     app.setOrganizationName("lopiksa")
     app.setDesktopFileName(APP_ID)
     # The PNG, not the SVG: Qt's SVG renderer ignores clip-path, so the art window's light
@@ -125,9 +125,12 @@ def start(argv=None, games=None):
     if not dev and not os.environ.get("GC_DEMO"):
         import getpass
 
-        if not _first_instance(app, "carthage-" + getpass.getuser()):
+        if not _first_instance(app, "cartivolt2-" + getpass.getuser()):
             return False
 
+    from .profiles import prepare
+    if games is None:
+        prepare()
     backend = Backend(games=games)
     chrome.setup(app)
     chrome.apply(app, backend.theme.dark)
@@ -145,6 +148,7 @@ def start(argv=None, games=None):
     if not engine.rootObjects():
         return None
     root = engine.rootObjects()[0]
+    backend._fusion.window = root
     root.setPersistentGraphics(False)
     root.setPersistentSceneGraph(False)
     def release_hidden():
@@ -168,9 +172,12 @@ def main(argv=None):
         if not result:
             return 2
         app, engine, root, backend = result
+        from PySide6.QtCore import QObject
         print_title = root.title()
+        panel = root.findChild(QObject, "app")
+        QTimer.singleShot(500,lambda: panel.setProperty("page","settings"))
         def verify():
-            print_ok = print_title == "Cartivolt" and not app.windowIcon().isNull()
+            print_ok = bool(root.findChild(QObject, "fusionPanel")) and print_title == "Cartivolt 2.1" and not app.windowIcon().isNull()
             app.exit(0 if print_ok else 3)
         QTimer.singleShot(2600, verify)
         return app.exec()

@@ -104,7 +104,7 @@ Item {
         if (p.startsWith("library:list:")) Backend.showList(p.slice(13))
         if (p.startsWith("library:source:")) Backend.games.filterMode = p.slice(8)
         else if (Backend.games.filterMode.startsWith("source:")) Backend.games.filterMode = "all"
-        if (m === "store") {
+        if (m === "store" && p.startsWith("store:")) {
             storeView.load()
             if (deals.length === 0) Backend.store.loadDeals()  // ready before Deals is opened
         }
@@ -119,6 +119,16 @@ Item {
         if (!h.length) return navigate("library:all", true)
         pageHistory = h.slice(0, -1)
         navigate(h[h.length - 1], true)
+    }
+    function browsePlatform(platform) {
+        sidebarOpen = false
+        header.searchField.text = ""
+        searchPage.clear()
+        searchPage.store = platform
+        searchPage.contentY = 0
+        searchPage.scheduleRefresh()
+        mode = "store"
+        navigate("search")
     }
     function searchGenre(tag) {
         navigate("search")
@@ -629,7 +639,7 @@ Item {
         target: Backend.updater
         property bool told: false
         function onChanged() {
-            if (told || !Backend.updater.available) return
+            if (told || !Backend.updater.available || Backend.updater.state === "downloading") return
             if (Backend.updater.automatic && Backend.updater.state !== "failed") {
                 if (Backend.updater.state !== "ready") return
                 told = true
@@ -638,7 +648,7 @@ Item {
                                                       "sticky", "Restart Now", function () { Backend.updater.restartNow() })
             } else {
                 told = true
-                app.notify("Cartivolt " + Backend.updater.latest + " is out.", "Download",
+                app.notify("Cartivolt " + Backend.updater.latest + " is out.", Backend.updater.state === "ready" ? "Open folder" : "Download",
                            function () { Backend.updater.download() })
             }
         }

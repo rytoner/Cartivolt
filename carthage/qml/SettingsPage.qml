@@ -8,11 +8,12 @@ FocusScope {
     id: page
 
     property Item appRoot
-    property string section: "look"
+    property string section: "fusion"
     signal closeRequested()
 
     readonly property var pal: Backend.theme.p
     readonly property var sections: [
+        { id: "fusion", title: "Fusion", icon: "applications-games", blurb: "Plataformas, perfiles y RAM" },
         { id: "look", title: "Appearance", icon: "brush-symbolic", blurb: "Colors, fonts, card size" },
         { id: "sound", title: "Sound", icon: "audio-volume-high-symbolic", blurb: "Clicks and clunks" },
         { id: "store", title: "Store", icon: "internet-services-symbolic", blurb: "Steam and Epic, other stores" },

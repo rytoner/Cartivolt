@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """User preferences, saved to ~/.config/carthage/settings.json."""
 
 import copy
@@ -33,8 +34,8 @@ class Settings(QObject):
         "colorUninstalled": False,  # uninstalled games' art in colour (off: greyed out)
         "sortMode": "recent", "filterMode": "all", "hidden": [], "noSlot": [],
         "titles": {}, "headers": {}, "headerTexts": {}, "sgdbIds": {},
-        "cardColor": "black", "testCartridge": False, "related": {}, "installedFirst": False,
-        "checkUpdates": True, "setupDone": False, "hideAdult": True,
+        "cardColor": "black", "testCartridge": False, "related": {}, "installedFirst": True, "installOrderV2": True,
+        "autoFetch": False, "focusGame": True, "minClient": False, "checkUpdates": True, "setupDone": False, "hideAdult": True,
         "favorites": [], "crtEffects": True,
         # Play Next bookmarks, in order: a library game id, or a store game {appid, name, capsule, header}.
         "playNext": [],
@@ -60,7 +61,7 @@ class Settings(QObject):
         super().__init__(parent)
         from .chrome import CONFIG_HOME
 
-        self._path = CONFIG_HOME / "carthage" / "settings.json"
+        self._path = _profiles.CONFIG / "settings.json"
         # A deep copy: the defaults' lists and dicts must never be shared with the live values
         # (reset() copies them the same way).
         self._values = copy.deepcopy(self.DEFAULTS)
@@ -71,6 +72,9 @@ class Settings(QObject):
             for key, value in saved.items():
                 if key in self.DEFAULTS and _same_kind(self.DEFAULTS[key], value):
                     self._values[key] = value
+            if "installOrderV2" not in saved:
+                self._values["installedFirst"] = True
+                self._values["filterMode"] = "all"
             # Updating from before the glass backgrounds: Glass too (the "Welcome back" setup
             # shows it off; Plastic is a click away), with the cartridge colour they had.
             if "groundColors" not in saved:
@@ -132,6 +136,9 @@ class Settings(QObject):
     fontText = _prop("fontText", str, changed)
     testCartridge = _prop("testCartridge", bool, changed)
     installedFirst = _prop("installedFirst", bool, changed)
+    autoFetch = _prop("autoFetch", bool, changed)
+    focusGame = _prop("focusGame", bool, changed)
+    minClient = _prop("minClient", bool, changed)
     checkUpdates = _prop("checkUpdates", bool, changed)
     hideAdult = _prop("hideAdult", bool, changed)
     otherStores = _prop("otherStores", bool, changed)

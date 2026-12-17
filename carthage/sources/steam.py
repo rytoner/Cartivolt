@@ -1,3 +1,4 @@
+from .. import profiles as _profiles
 """Steam games from Steam's own local files — no network, no API key.
 
 - installed:  steamapps/appmanifest_*.acf in every library folder
@@ -174,7 +175,7 @@ def load(root=None):
     def is_game(appid, name):
         info = appinfo.get(appid)
         if info:
-            return info["type"] == "game"
+            return info["type"] in ("game", "demo", "beta", "")
         return not _TOOL_NAMES.search(name or "")
 
     games = {}
@@ -221,7 +222,7 @@ def load(root=None):
     owned, _ = owned_cache()
     for appid, info in owned.items():
         a = appinfo.get(appid)
-        if a and a["type"] not in ("game", ""):
+        if a and a["type"] not in ("game", "demo", "beta", ""):
             continue  # a tool/app/beta that the API happens to list
         if appid in games:
             g = games[appid]
@@ -248,7 +249,7 @@ def load(root=None):
             if appid in owned:
                 continue
             a = appinfo.get(appid)
-            if a and a["type"] not in ("game", ""):
+            if a and a["type"] not in ("game", "demo", "beta", ""):
                 continue
             if appid in games:
                 games[appid]["family"] = True
@@ -357,7 +358,7 @@ def installing(root=None):
     return out
 
 
-OWNED_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carthage" / "steam_owned.json"
+OWNED_CACHE = _profiles.CACHE / "steam_owned.json"
 
 
 def owned_cache():

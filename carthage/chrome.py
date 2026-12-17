@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """App chrome (standard menus, fields and dialogs) with its own look, the same everywhere.
 
 Carthage doesn't take its colors or fonts from the desktop: it uses Qt's neutral Fusion
@@ -19,7 +20,7 @@ FONT_FAMILY = "Nunito"  # the app-wide default; the interface fonts are chosen i
 FONT_SIZE = 10.5
 FONTS_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
 
-# The user's config folder. Carthage's own settings live under CONFIG_HOME / "carthage".
+# The user's config folder. Carthage's own settings live under _profiles.CONFIG.
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 
 # The chrome's palettes (the values of KDE's Breeze Light and Breeze Dark), built in so no

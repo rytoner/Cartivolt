@@ -142,7 +142,7 @@ def epic_free(fetch_json, cc, money):
     return now + soon
 
 
-def epic_search(fetch_json, term, cc, money, count=12, start=0):
+def epic_search(fetch_json, term, cc, money, count=12, start=0, paging=None):
     """Epic's catalog search: the raw elements (games only)."""
     variables = {"keywords": term, "count": count, "country": cc, "locale": "en-US",
                  "category": EPIC_CATEGORY, "withPrice": True}
@@ -155,6 +155,8 @@ def epic_search(fetch_json, term, cc, money, count=12, start=0):
     })
     d = fetch_json(url)
     els = (((d.get("data") or {}).get("Catalog") or {}).get("searchStore") or {}).get("elements") or []
+    if paging is not None:
+        paging["more"] = len(els) >= count
     return [e for e in els if e.get("offerType") in (None, "BASE_GAME", "BUNDLE", "EDITION")]
 
 

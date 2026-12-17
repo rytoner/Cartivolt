@@ -11,7 +11,7 @@ from pathlib import Path
 
 def log_path():
     if os.name == "nt":
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Carthage"
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Cartivolt2"
     else:
         base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "carthage"
     base.mkdir(parents=True, exist_ok=True)
@@ -32,7 +32,7 @@ def setup():
                         handlers=handlers, force=True)
     from .version import VERSION
 
-    logging.getLogger("carthage").info("Carthage %s on %s, Python %s", VERSION, sys.platform, sys.version.split()[0])
+    logging.getLogger("carthage").info("Cartivolt %s on %s, Python %s", VERSION, sys.platform, sys.version.split()[0])
 
     def hook(kind, value, tb):
         logging.getLogger("carthage").error("Unhandled error", exc_info=(kind, value, tb))

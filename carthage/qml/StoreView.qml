@@ -103,11 +103,44 @@ Item {
         }
     }
 
+    Column {
+        id: platforms
+        z: 2
+        objectName: "platformStores"
+        visible: !view.browsing
+        x: view.edge
+        y: 8
+        width: Math.max(100, parent.width - view.edge - view.edgeRight)
+        spacing: 10
+        EngravedLabel { text: "Browse by Store" }
+        Flow {
+            width: parent.width
+            spacing: 8
+            Repeater {
+                model: [
+                    {label:"Steam", key:"steam"},
+                    {label:"Epic Games", key:"epic"},
+                    {label:"EA ↗", url:"https://www.ea.com/games"},
+                    {label:"Ubisoft ↗", url:"https://store.ubisoft.com/"},
+                    {label:"GOG ↗", url:"https://www.gog.com/"},
+                    {label:"Battle.net ↗", url:"https://shop.battle.net/"},
+                    {label:"Xbox ↗", url:"https://www.xbox.com/games/all-games"}
+                ]
+                delegate: CButton {
+                    required property var modelData
+                    text: modelData.label
+                    kind: modelData.key ? "primary" : "ghost"
+                    onClicked: modelData.key ? view.appRoot.browsePlatform(modelData.key) : Qt.openUrlExternally(modelData.url)
+                }
+            }
+        }
+    }
     ListView {
         id: shelves
         objectName: "storeShelves"  // for the test harness
         visible: !view.browsing && view.state_ === "ready"
         anchors.fill: parent
+        anchors.topMargin: platforms.y + platforms.height + 8
         topMargin: 18
         bottomMargin: view.bottomClearance + Ui.gapXXL
         spacing: view.sectionGap - view.cardSlack

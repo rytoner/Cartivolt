@@ -1,3 +1,4 @@
+from . import profiles as _profiles
 """Play time Carthage records itself, for every game whose launcher doesn't count it for us
 (everything except Steam, which keeps its own).
 
@@ -16,7 +17,7 @@ from .chrome import CONFIG_HOME
 class PlayLog:
     def __init__(self, enabled=True):
         self._enabled = enabled and not os.environ.get("GC_DEMO")
-        self._path = CONFIG_HOME / "carthage" / "playtime.json"
+        self._path = _profiles.CONFIG / "playtime.json"
         try:
             data = json.loads(self._path.read_text(encoding="utf-8"))
             self._data = {k: v for k, v in data.items() if isinstance(v, dict)}
