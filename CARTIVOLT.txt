@@ -1,0 +1,9 @@
+Cartivolt Eclipse · Windows x64 · 17 diciembre 2026
+Edición independiente de Carthage 0.4.1 de lopiksaa, https://github.com/lopiksaa/carthage/tree/v0.4.1
+GPL v3 o posterior. Consulta LICENSE y THIRD_PARTY_NOTICES.md. Se conservan el código original y sus avisos.
+Cambios de esta edición: marca e icono nuevos, fondo estático, mejoras de memoria, selector Square y Portrait, catálogo y portadas de Epic v2, detección local de EA y actualizador original desactivado.
+El ejecutable comparte ajustes, credenciales y caché de Carthage. Cierra Carthage antes de abrirlo. No requiere instalación.
+Compilación en Windows con Python 3.13 desde la raíz de este paquete:
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-windows.txt
+.\packaging\portable.ps1 -Python .venv\Scripts\python.exe

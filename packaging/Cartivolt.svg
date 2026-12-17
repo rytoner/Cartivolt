@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#64729a"/><stop offset=".45" stop-color="#292c50"/><stop offset="1" stop-color="#111127"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#55ecff"/><stop offset=".42" stop-color="#647aff"/><stop offset="1" stop-color="#b437ff"/></linearGradient>
+<linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a1884"/><stop offset=".55" stop-color="#a43cff"/><stop offset="1" stop-color="#4910de"/></linearGradient>
+<linearGradient id="bolt" x1=".7" y1="0" x2=".3" y2="1"><stop stop-color="#dd83ff"/><stop offset=".36" stop-color="#9740ff"/><stop offset=".6" stop-color="#438aff"/><stop offset="1" stop-color="#54ffff"/></linearGradient>
+<path id="cart" d="M27 326 Q17 319 26 303 L87 215 113 221 132 193 107 187 131 152 156 158 176 129 151 123 172 92 Q178 83 189 86 L208 90 237 49 Q244 38 259 41 L454 82 Q470 85 461 101 L437 138 471 146 Q487 150 478 164 L459 194 431 188 412 218 439 224 417 260 389 254 370 284 398 291 327 403 Q319 417 301 411Z"/>
+</defs>
+<use href="#cart" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#cart" transform="translate(0 56)" fill="url(#side)" stroke="#7544fc" stroke-width="6"/>
+<path d="M481 156V217L459 251V191M439 224V282L417 318V260M398 291V349L325 462V402M463 96V150H432Z" fill="url(#side)"/>
+<path d="M22 310 L319 398V457Q317 472 295 466L40 387Q19 381 20 363Z" fill="#100e29" stroke="#6752ff" stroke-width="6"/>
+<path d="M53 350L53 381 279 450V419Z" fill="#04051a"/>
+<path d="M99 361V404M157 379V421M215 397V439" stroke="#52faff" stroke-width="25"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#cart" fill="url(#face)" stroke="url(#rim)" stroke-width="8" stroke-linejoin="round"/>
+<path d="M365 104L170 229 242 245 151 346 348 208 278 194Z" stroke="#160748" stroke-width="18" stroke-linejoin="round"/>
+<path d="M365 104L170 229 242 245 151 346 348 208 278 194Z" fill="url(#bolt)" stroke="#cdedff" stroke-width="5" stroke-linejoin="round"/>
+</svg>
